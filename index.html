@@ -1,0 +1,541 @@
+hu<!DOCTYPE html>  <html lang="hi">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#080808">  
+<title>Suman - InstaConnect</title>  <style>  
+*{box-sizing:border-box;margin:0;padding:0}  
+:root{  
+ --bg:#080808;  
+ --panel:#151515;  
+ --gold:#d9a52e;  
+ --gold2:#ffdf85;  
+ --text:#fff;  
+ --muted:#aaa;  
+}  
+body{  
+ background:var(--bg);  
+ color:var(--text);  
+ font-family:Arial,sans-serif;  
+ min-height:100vh;  
+}  
+button,input,textarea{font:inherit}  
+button{cursor:pointer}  
+.hidden{display:none!important}  
+.gold{color:var(--gold2)}  
+.btn{  
+ background:linear-gradient(120deg,#a87513,#ffdf85,#bd861e);  
+ color:#080808;  
+ border:0;  
+ padding:12px 18px;  
+ border-radius:10px;  
+ font-weight:bold;  
+}  
+.outline{  
+ background:transparent;  
+ color:var(--gold2);  
+ border:1px solid var(--gold);  
+ padding:10px 15px;  
+ border-radius:9px;  
+}  
+input,textarea{  
+ background:#090909;  
+ color:white;  
+ border:1px solid #51401e;  
+ padding:13px;  
+ border-radius:9px;  
+ width:100%;  
+ outline:none;  
+ margin:7px 0;  
+}  
+input:focus,textarea:focus{border-color:var(--gold2)}  
+.card{  
+ background:var(--panel);  
+ border:1px solid #332a18;  
+ border-radius:15px;  
+ padding:15px;  
+ margin-bottom:15px;  
+}  
+.logo{  
+ width:110px;height:110px;  
+ border-radius:50%;  
+ border:3px solid var(--gold);  
+ background:radial-gradient(circle,#272014,#030303 70%);  
+ box-shadow:0 0 20px #a8792d66;  
+ display:flex;flex-direction:column;  
+ align-items:center;justify-content:center;  
+ margin:0 auto 15px;  
+ color:var(--gold2);  
+ text-align:center;  
+}  
+.logo .crown{font-size:22px}  
+.logo .suman{font-family:Georgia;font-size:22px;font-style:italic}  
+.logo small{font-size:10px;color:white}  
+.auth{  
+ max-width:420px;  
+ margin:35px auto;  
+ padding:22px;  
+}  
+.auth h2{text-align:center;margin:12px}  
+.auth p{text-align:center;color:var(--muted);margin-bottom:15px}  
+.auth button{width:100%;margin:6px 0}  
+.tabs{display:flex;gap:8px;margin:15px 0}  
+.tabs button{flex:1}  
+header{  
+ position:sticky;top:0;z-index:5;  
+ background:#090909;  
+ border-bottom:1px solid #463518;  
+ padding:12px 15px;  
+ display:flex;align-items:center;  
+ justify-content:space-between;  
+}  
+.brand{display:flex;align-items:center;gap:10px}  
+.mini-logo{  
+ width:42px;height:42px;border-radius:50%;  
+ border:2px solid var(--gold);  
+ display:flex;align-items:center;justify-content:center;  
+ color:var(--gold2);font-weight:bold;  
+ background:#17120a;  
+}  
+.brand strong{color:var(--gold2);font-size:18px}  
+main{max-width:650px;margin:auto;padding:15px 12px 90px}  
+.section-title{color:var(--gold2);margin:10px 0 14px}  
+.stories{display:flex;gap:14px;overflow-x:auto;padding:10px 0 17px}  
+.story{text-align:center;min-width:65px;font-size:12px}  
+.story-ring{  
+ width:60px;height:60px;border-radius:50%;  
+ border:2px solid var(--gold);  
+ display:flex;align-items:center;justify-content:center;  
+ background:#21190d;font-size:23px;margin:auto auto 5px;  
+}  
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}  
+.avatar{  
+ width:40px;height:40px;border-radius:50%;  
+ background:#352713;border:1px solid var(--gold);  
+ display:flex;align-items:center;justify-content:center;  
+ color:var(--gold2);font-weight:bold;overflow:hidden;  
+}  
+.avatar img{width:100%;height:100%;object-fit:cover}  
+.post-photo{  
+ width:100%;max-height:450px;object-fit:contain;  
+ background:#050505;border-radius:10px;margin:8px 0;  
+}  
+.actions{display:flex;gap:12px;margin:12px 0}  
+.actions button{  
+ background:transparent;border:0;color:var(--gold2);  
+ font-size:15px;  
+}  
+.bottom-nav{  
+ position:fixed;bottom:0;left:0;right:0;  
+ z-index:10;background:#090909;  
+ border-top:1px solid #493719;  
+ display:flex;justify-content:space-around;  
+ padding:10px 2px calc(10px + env(safe-area-inset-bottom));  
+}  
+.bottom-nav button{  
+ background:none;border:0;color:#ddd;  
+ font-size:12px;display:flex;flex-direction:column;  
+ align-items:center;gap:4px;  
+}  
+.bottom-nav span{font-size:21px}  
+.bottom-nav button.active{color:var(--gold2)}  
+.chat-layout{display:grid;grid-template-columns:115px 1fr;gap:10px}  
+.contacts button{  
+ width:100%;background:#20190e;color:white;  
+ border:1px solid #493719;border-radius:8px;  
+ padding:10px 5px;margin:4px 0;text-align:left;  
+}  
+.messages{  
+ height:300px;overflow-y:auto;  
+ background:#090909;border:1px solid #493719;  
+ border-radius:10px;padding:10px;  
+ display:flex;flex-direction:column;gap:9px;  
+}  
+.bubble{  
+ background:#292116;border:1px solid #75551f;  
+ border-radius:12px;padding:10px;  
+ max-width:85%;align-self:flex-start;  
+ overflow-wrap:anywhere;  
+}  
+.bubble.mine{align-self:flex-end;background:#74531b;color:white}  
+.profile-top{text-align:center;padding:20px}  
+.profile-pic{  
+ width:90px;height:90px;border-radius:50%;  
+ border:3px solid var(--gold);margin:auto auto 10px;  
+ display:flex;align-items:center;justify-content:center;  
+ font-size:35px;background:#21190d;overflow:hidden;  
+}  
+.profile-pic img{width:100%;height:100%;object-fit:cover}  
+.stats{display:flex;justify-content:space-around;margin:15px}  
+.stat{text-align:center}  
+.muted{color:var(--muted);font-size:13px}  
+footer{text-align:center;color:#777;font-size:12px;padding:20px}  
+@media(max-width:430px){  
+ main{padding:12px 9px 90px}  
+ .auth{margin:20px 10px}  
+ .chat-layout{grid-template-columns:95px 1fr}  
+}  
+</style>  </head>  <body>  <!-- LOGIN / SIGNUP -->  <section id="authPage" class="auth">  
+ <div class="logo">  
+  <div class="crown">♛</div>  
+  <div class="suman">Suman</div>  
+  <small>InstaConnect</small>  
+  <div>♟</div>  
+ </div>   <h2 class="gold">InstaConnect</h2>  
+ <p>Connect • Share • Grow</p>   <div class="tabs">  
+  <button class="btn" onclick="showAuth('login')">Login</button>  
+  <button class="outline" onclick="showAuth('signup')">Sign Up</button>  
+ </div>   <div id="loginBox">  
+  <h3 class="gold">Welcome Back</h3>  
+  <input id="loginUser" placeholder="Username">  
+  <input id="loginPass" type="password" placeholder="Password">  
+  <button class="btn" onclick="login()">Login</button>  <button class="outline" onclick="showPhone()">📱 Login with Mobile</button>
+<button class="outline" onclick="facebookLogin()">f Continue with Facebook</button>
+
+  <p class="muted">केवल डेमो अकाउंट इस्तेमाल करें।</p>  
+  <button class="outline" onclick="guestLogin()">Demo के रूप में खोलें</button>  
+ </div>   <div id="signupBox" class="hidden">  
+  <h3 class="gold">Create Account</h3>  
+  <input id="newName" placeholder="Your Full Name">  
+  <input id="newUser" placeholder="Create Username">  
+  <input id="newPass" type="password" placeholder="Create Password">  
+  <button class="btn" onclick="signup()">Create Account</button>  
+ </div>   <div id="phoneBox" class="hidden">  
+  <h3 class="gold">Mobile Login</h3>  
+  <input id="phoneNumber" type="tel" placeholder="Mobile number">  
+  <button class="btn" onclick="phoneLogin()">Continue</button>  
+  <p class="muted">असली OTP भेजने और सत्यापन के लिए सुरक्षित Backend जरूरी है।</p>  
+  <button class="outline" onclick="showAuth('login')">Back to Login</button>  
+ </div>  
+</section>  <!-- MAIN APP -->  <div id="app" class="hidden">  <header>  
+ <div class="brand">  
+  <div class="mini-logo">S</div>  
+  <strong>InstaConnect</strong>  
+ </div>  
+ <button class="outline" onclick="openPage('notifications')">🔔</button>  
+</header>  <main>  <!-- HOME -->  <section id="homePage">  
+ <h3 class="section-title">✨ Stories</h3>  
+ <div class="stories" id="stories">  
+  <div class="story">  
+   <div class="story-ring">＋</div>  
+   Your Story  
+  </div>  
+  <div class="story"><div class="story-ring">👑</div>Suman</div>  
+  <div class="story"><div class="story-ring">😊</div>Friend</div>  
+  <div class="story"><div class="story-ring">🌟</div>People</div>  
+ </div>   <div class="card">  
+  <h3 class="gold">Create Post</h3>  
+  <textarea id="postText" rows="3" placeholder="What's on your mind?"></textarea>  
+  <input id="postImage" type="file" accept="image/*">  
+  <button class="btn" onclick="createPost()">＋ Share Post</button>  
+ </div>   <h3 class="section-title">🏠 Home Feed</h3>  
+ <div id="feed"></div>  
+</section>  <!-- SEARCH -->  <section id="searchPage" class="hidden">  
+ <h2 class="section-title">🔍 Discover</h2>  
+ <input id="searchInput" placeholder="Search people or posts..." oninput="searchPosts()">  
+ <div id="searchResults"></div>  
+</section>  <!-- CHAT -->  <section id="chatPage" class="hidden">  
+ <h2 class="section-title">💬 Messages</h2>  
+ <div class="card">  
+  <div class="chat-layout">  
+   <div class="contacts">  
+    <button onclick="selectContact('Friend')">😊 Friend</button>  
+    <button onclick="selectContact('Suman')">👑 Suman</button>  
+    <button onclick="selectContact('New User')">✨ New User</button>  
+   </div>  
+   <div>  
+    <h3 id="chatTitle" class="gold">Select a chat</h3>  
+    <div class="messages" id="messages"></div>  
+    <input id="messageInput" placeholder="Write a message...">  
+    <button class="btn" onclick="sendMessage()">Send ➤</button>  
+   </div>  
+  </div>  
+  <p class="muted">यह लोकल चैट डेमो है। दूसरे यूजर से रियल-टाइम चैट के लिए Backend जरूरी है।</p>  
+ </div>  
+</section>  <!-- PROFILE -->  <section id="profilePage" class="hidden">  
+ <div class="card profile-top">  
+  <div class="profile-pic" id="profilePic">S</div>  
+  <h2 id="profileName" class="gold">Suman</h2>  
+  <p id="profileUsername" class="muted">@suman</p>  
+  <div class="stats">  
+   <div class="stat"><b id="postCount">0</b><p class="muted">Posts</p></div>  
+   <div class="stat"><b>0</b><p class="muted">Followers</p></div>  
+   <div class="stat"><b>0</b><p class="muted">Following</p></div>  
+  </div>  
+  <button class="outline" onclick="document.getElementById('profileImageInput').click()">Change Photo</button>  
+  <input id="profileImageInput" type="file" accept="image/*" class="hidden" onchange="changeProfilePhoto(event)">  
+ </div>   <div class="card">  
+  <h3 class="gold">Edit Profile</h3>  
+  <input id="editName" placeholder="Your Name">  
+  <input id="editBio" placeholder="Write your bio">  
+  <button class="btn" onclick="saveProfile()">Save Profile</button>  
+  <button class="outline" onclick="logout()">Logout</button>  
+ </div>  
+ <h3 class="section-title">My Posts</h3>  
+ <div id="myPosts"></div>  
+</section>  <!-- NOTIFICATIONS -->  <section id="notificationsPage" class="hidden">  
+ <h2 class="section-title">🔔 Notifications</h2>  
+ <div class="card">✨ Welcome to InstaConnect, Suman!</div>  
+ <div class="card">👑 Your premium profile is ready.</div>  
+ <div class="card">💬 Chat demo is available.</div>  
+</section>  </main>  <nav class="bottom-nav">  
+ <button class="active" onclick="openPage('home')"><span>⌂</span>Home</button>  
+ <button onclick="openPage('search')"><span>⌕</span>Search</button>  
+ <button onclick="openPage('chat')"><span>✉</span>Chat</button>  
+ <button onclick="openPage('profile')"><span>♙</span>Profile</button>  
+</nav>  <footer>InstaConnect • Suman • Connect Share Grow</footer>  
+</div>  <script>  
+let accounts=[];  
+let currentUser=null;  
+let posts=[];  
+let messages={};  
+let selectedContact="";  
+  
+function showAuth(type){  
+ document.getElementById("loginBox").classList.toggle("hidden",type!=="login");  
+ document.getElementById("signupBox").classList.toggle("hidden",type!=="signup");  
+ document.getElementById("phoneBox").classList.add("hidden");  
+}  
+  
+function showPhone(){  
+ document.getElementById("loginBox").classList.add("hidden");  
+ document.getElementById("signupBox").classList.add("hidden");  
+ document.getElementById("phoneBox").classList.remove("hidden");  
+}  
+  
+function signup(){  
+ let name=document.getElementById("newName").value.trim();  
+ let username=document.getElementById("newUser").value.trim();  
+ let password=document.getElementById("newPass").value;  
+  
+ if(!name||!username||!password){  
+  alert("कृपया सभी जानकारी भरें।");return;  
+ }  
+ if(accounts.some(a=>a.username===username)){  
+  alert("यह Username पहले से मौजूद है।");return;  
+ }  
+ accounts.push({name,username,password,bio:"",photo:""});  
+ alert("Demo account बन गया! अब Login करें।");  
+ showAuth("login");  
+}  
+  
+function login(){  
+ let username=document.getElementById("loginUser").value.trim();  
+ let password=document.getElementById("loginPass").value;  
+ let account=accounts.find(a=>a.username===username&&a.password===password);  
+ if(!account){alert("Demo account नहीं मिला। पहले Sign Up करें।");return;}  
+ currentUser=account;  
+ enterApp();  
+}  
+  
+function guestLogin(){  
+ currentUser={name:"Suman",username:"suman",bio:"Welcome to my profile",photo:""};  
+ enterApp();  
+}  
+  
+function phoneLogin(){  
+ alert("Mobile OTP login अभी Demo UI है। असली OTP के लिए सुरक्षित server और SMS provider जोड़ना होगा।");  
+}  
+  
+function facebookLogin(){  
+ alert("Facebook Login अभी Demo बटन है। असली Login के लिए Meta Developer App और OAuth सेटअप जरूरी है।");  
+}  
+  
+function enterApp(){  
+ document.getElementById("authPage").classList.add("hidden");  
+ document.getElementById("app").classList.remove("hidden");  
+ updateProfile();  
+ renderFeed();  
+ openPage("home");  
+}  
+  
+function logout(){  
+ currentUser=null;  
+ document.getElementById("app").classList.add("hidden");  
+ document.getElementById("authPage").classList.remove("hidden");  
+ showAuth("login");  
+}  
+  
+function openPage(page){  
+ ["home","search","chat","profile","notifications"].forEach(p=>{  
+  document.getElementById(p+"Page").classList.toggle("hidden",p!==page);  
+ });  
+ document.querySelectorAll(".bottom-nav button").forEach((b,i)=>{  
+  b.classList.toggle("active",["home","search","chat","profile"][i]===page);  
+ });  
+ if(page==="profile")renderMyPosts();  
+}  
+  
+function createPost(){  
+ let text=document.getElementById("postText").value.trim();  
+ let file=document.getElementById("postImage").files[0];  
+ if(!text&&!file){alert("कुछ लिखें या फोटो चुनें।");return;}  
+  
+ let post={id:Date.now(),user:currentUser.name,username:currentUser.username,text,image:"",likes:0,comments:[]};  
+  
+ function finish(){  
+  posts.unshift(post);  
+  document.getElementById("postText").value="";  
+  document.getElementById("postImage").value="";  
+  renderFeed();  
+  alert("आपकी पोस्ट शेयर हो गई!");  
+ }  
+ if(file){  
+  let reader=new FileReader();  
+  reader.onload=e=>{post.image=e.target.result;finish();};  
+  reader.readAsDataURL(file);  
+ }else finish();  
+}  
+  
+function renderFeed(){  
+ let feed=document.getElementById("feed");  
+ feed.innerHTML="";  
+ if(posts.length===0){  
+  feed.innerHTML='<div class="card muted">अभी कोई पोस्ट नहीं है। अपनी पहली पोस्ट शेयर करें!</div>';  
+ }  
+ posts.forEach(post=>{  
+  let card=document.createElement("div");  
+  card.className="card";  
+  
+  let head=document.createElement("div");  
+  head.className="post-head";  
+  head.innerHTML='<div class="avatar">S</div><div><b></b><div class="muted"></div></div>';  
+  head.querySelector("b").textContent=post.user;  
+  head.querySelector(".muted").textContent="@"+post.username;  
+  card.appendChild(head);  
+  
+  if(post.text){  
+   let para=document.createElement("p");  
+   para.textContent=post.text;  
+   card.appendChild(para);  
+  }  
+  if(post.image){  
+   let img=document.createElement("img");  
+   img.src=post.image;  
+   img.className="post-photo";  
+   card.appendChild(img);  
+  }  
+  
+  let actions=document.createElement("div");  
+  actions.className="actions";  
+  let like=document.createElement("button");  
+  like.textContent="♥ "+post.likes+" Like";  
+  like.onclick=()=>{post.likes++;renderFeed();};  
+  let comment=document.createElement("button");  
+  comment.textContent="💬 Comment";  
+  comment.onclick=()=>addComment(post.id);  
+  actions.append(like,comment);  
+  card.appendChild(actions);  
+  
+  post.comments.forEach(c=>{  
+   let line=document.createElement("p");  
+   line.className="muted";  
+   line.textContent=c.user+": "+c.text;  
+   card.appendChild(line);  
+  });  
+  feed.appendChild(card);  
+ });  
+}  
+  
+function addComment(id){  
+ let text=prompt("अपना Comment लिखें:");  
+ if(!text||!text.trim())return;  
+ let post=posts.find(p=>p.id===id);  
+ post.comments.push({user:currentUser.name,text:text.trim()});  
+ renderFeed();  
+}  
+  
+function renderMyPosts(){  
+ let mine=posts.filter(p=>p.username===currentUser.username);  
+ document.getElementById("postCount").textContent=mine.length;  
+ let box=document.getElementById("myPosts");  
+ box.innerHTML="";  
+ mine.forEach(p=>{  
+  let item=document.createElement("div");  
+  item.className="card";  
+  item.textContent=p.text||"Photo post";  
+  if(p.image){  
+   let img=document.createElement("img");  
+   img.src=p.image;img.className="post-photo";item.appendChild(img);  
+  }  
+  box.appendChild(item);  
+ });  
+}  
+  
+function updateProfile(){  
+ document.getElementById("profileName").textContent=currentUser.name;  
+ document.getElementById("profileUsername").textContent="@"+currentUser.username;  
+ document.getElementById("editName").value=currentUser.name;  
+ document.getElementById("editBio").value=currentUser.bio||"";  
+ let pic=document.getElementById("profilePic");  
+ pic.innerHTML="";  
+ if(currentUser.photo){  
+  let img=document.createElement("img");  
+  img.src=currentUser.photo;pic.appendChild(img);  
+ }else pic.textContent=currentUser.name.charAt(0).toUpperCase();  
+}  
+  
+function saveProfile(){  
+ currentUser.name=document.getElementById("editName").value.trim()||currentUser.name;  
+ currentUser.bio=document.getElementById("editBio").value.trim();  
+ updateProfile();  
+ alert("Profile अपडेट हो गई!");  
+}  
+  
+function changeProfilePhoto(event){  
+ let file=event.target.files[0];  
+ if(!file)return;  
+ let reader=new FileReader();  
+ reader.onload=e=>{  
+  currentUser.photo=e.target.result;  
+  updateProfile();  
+ };  
+ reader.readAsDataURL(file);  
+}  
+  
+function selectContact(name){  
+ selectedContact=name;  
+ document.getElementById("chatTitle").textContent="Chat with "+name;  
+ renderMessages();  
+}  
+  
+function sendMessage(){  
+ if(!selectedContact){  
+  alert("पहले कोई Contact चुनें।");return;  
+ }  
+ let input=document.getElementById("messageInput");  
+ let text=input.value.trim();  
+ if(!text)return;  
+ if(!messages[selectedContact])messages[selectedContact]=[];  
+ messages[selectedContact].push({text,from:"me"});  
+ input.value="";  
+ renderMessages();  
+}  
+  
+function renderMessages(){  
+ let box=document.getElementById("messages");  
+ box.innerHTML="";  
+ (messages[selectedContact]||[]).forEach(m=>{  
+  let bubble=document.createElement("div");  
+  bubble.className="bubble"+(m.from==="me"?" mine":"");  
+  bubble.textContent=m.text;  
+  box.appendChild(bubble);  
+ });  
+ box.scrollTop=box.scrollHeight;  
+}  
+  
+function searchPosts(){  
+ let q=document.getElementById("searchInput").value.toLowerCase();  
+ let results=document.getElementById("searchResults");  
+ results.innerHTML="";  
+ posts.filter(p=>(p.user+" "+p.username+" "+p.text).toLowerCase().includes(q))  
+ .forEach(p=>{  
+  let item=document.createElement("div");  
+  item.className="card";  
+  item.textContent=p.user+" : "+p.text;  
+  results.appendChild(item);  
+ });  
+}  
+</script>  </body>  
+</html>  
+  
