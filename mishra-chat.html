@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>MISHRA CHAT</title>
+<style>
+:root{--bg:#080808;--panel:#151515;--gold:#d9a52e;--gold2:#ffdf85;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29200d 0,#080808 42%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:18px 14px 28px}.brand{text-align:center;padding:18px 0 22px}
+.logo{width:58px;height:58px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;color:var(--gold2);font-size:25px}
+h1{font-size:25px;letter-spacing:3px;margin:0;color:var(--gold2)}.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.card{background:rgba(21,21,21,.96);border:1px solid #4b3a17;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 12px 35px #0008}
+label{display:block;color:var(--gold2);font-size:13px;margin:0 0 7px}
+input{width:100%;background:#090909;border:1px solid #51401e;border-radius:11px;padding:13px;color:#fff;font-size:15px;outline:none}
+input:focus{border-color:var(--gold)}
+button{border:0;border-radius:11px;padding:12px 15px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171107;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#252525;color:var(--gold2);border:1px solid #5b471e}
+button:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.row input{flex:1}
+#chatCard{display:none}.roomhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#roomLabel{color:var(--gold2);font-weight:bold}.status{font-size:12px;color:#a9d8a9}
+#messages{height:48vh;min-height:280px;max-height:520px;overflow:auto;background:#090909;border:1px solid #302817;border-radius:13px;padding:12px;margin-bottom:12px}
+.msg{max-width:86%;padding:10px 12px;border-radius:13px;margin:8px 0;background:#252525;overflow-wrap:anywhere}
+.msg.mine{margin-left:auto;background:#5c4618;color:#fff}.meta{font-size:11px;color:#d9c99f;margin-bottom:5px}.body{white-space:pre-wrap;line-height:1.4}
+.sendrow{display:flex;gap:8px}.sendrow input{flex:1}
+.note{font-size:12px;color:#999;line-height:1.5}.hidden{display:none!important}
+#toast{color:var(--gold2);font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:480px){.wrap{padding:10px}.card{padding:13px}.sendrow button{padding:11px}.row{flex-wrap:wrap}.row button{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="logo">M</div>
+    <h1>MISHRA CHAT</h1>
+    <div class="sub">Private room • Simple text chat</div>
+  </header>
+
+  <section class="card" id="startCard">
+    <label for="nickname">आपका चैट नाम</label>
+    <input id="nickname" maxlength="24" placeholder="जैसे: Suman" autocomplete="nickname">
+    <div style="height:13px"></div>
+    <button id="createBtn" style="width:100%">＋ नई चैट बनाएं</button>
+    <div style="height:10px"></div>
+    <label for="roomInput">पहले से मिला चैट लिंक / Room ID</label>
+    <div class="row">
+      <input id="roomInput" placeholder="Room ID डालें">
+      <button class="secondary" id="joinBtn">Join</button>
+    </div>
+    <div id="startStatus" class="note" style="margin-top:12px">नई चैट बनाकर उसका लिंक दूसरे व्यक्ति को भेजें।</div>
+  </section>
+
+  <section class="card" id="chatCard">
+    <div class="roomhead">
+      <div><div id="roomLabel">Chat room</div><div class="status" id="connection">जुड़ रहा है…</div></div>
+      <button class="secondary" id="shareBtn">लिंक शेयर करें</button>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+    <div class="sendrow">
+      <input id="messageInput" maxlength="2000" placeholder="मैसेज लिखें…" autocomplete="off">
+      <button id="sendBtn">भेजें</button>
+    </div>
+    <div id="toast"></div>
+    <div style="height:10px"></div>
+    <button class="secondary" id="newRoomBtn">नई चैट बनाएं</button>
+  </section>
+
+  <footer class="note" style="text-align:center;padding:8px">MISHRA CHAT • केवल टेक्स्ट चैट<br>अपना पासवर्ड, OTP, पता या निजी जानकारी चैट में साझा न करें।</footer>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* Firebase Console > Project settings > Your apps > SDK setup and configuration
+   यहाँ अपने Firebase web app की असली config भरें। */
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+const $ = id => document.getElementById(id);
+let auth, db, currentRoom = "", stopMessages = null, sending = false;
+
+function showToast(text){ $("toast").textContent=text; }
+function roomCode(){
+  const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
+  return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+}
+function getName(){ return $("nickname").value.trim().slice(0,24) || "Guest"; }
+function setStatus(s){ $("connection").textContent=s; }
+
+async function init(){
+  if(firebaseConfig.apiKey.startsWith("PASTE_")){
+    $("startStatus").textContent="पहले इस फाइल में Firebase Web App config भरें। नीचे दिए गए निर्देश देखें।";
+    $("createBtn").disabled=true; $("joinBtn").disabled=true; return;
+  }
+  try{
+    const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+    await signInAnonymously(auth);
+    const params=new URLSearchParams(location.search);
+    const room=params.get("room");
+    if(room) await enterRoom(room);
+  }catch(e){
+    $("startStatus").textContent="Firebase कनेक्शन नहीं हुआ: "+e.message;
+  }
+}
+async function createRoom(){
+  if(!auth?.currentUser) return;
+  const id=roomCode();
+  try{
+    await setDoc(doc(db,"rooms",id),{createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+    await enterRoom(id);
+    await shareRoom();
+  }catch(e){$("startStatus").textContent="चैट नहीं बन सकी: "+e.message;}
+}
+async function enterRoom(id){
+  id=(id||"").trim().replace(/[^a-f0-9]/gi,"").slice(0,32);
+  if(id.length!==32){$("startStatus").textContent="सही Room ID या चैट लिंक डालें।";return;}
+  try{
+    const roomRef=doc(db,"rooms",id), snap=await getDoc(roomRef);
+    if(!snap.exists()){$("startStatus").textContent="यह चैट रूम नहीं मिला। लिंक जाँचें।";return;}
+    currentRoom=id; $("startCard").style.display="none"; $("chatCard").style.display="block";
+    $("roomLabel").textContent="Mishra Chat • "+id.slice(0,8);
+    history.replaceState({}, "", location.pathname+"?room="+id);
+    if(stopMessages) stopMessages();
+    const q=query(collection(db,"rooms",id,"messages"),orderBy("createdAt","asc"),limit(150));
+    stopMessages=onSnapshot(q, result=>{
+      $("messages").innerHTML="";
+      result.forEach(d=>{
+        const m=d.data(), mine=m.uid===auth.currentUser.uid;
+        const wrap=document.createElement("div"); wrap.className="msg"+(mine?" mine":"");
+        const meta=document.createElement("div"); meta.className="meta";
+        meta.textContent=(m.name||"Guest")+" · "+(m.createdAt?.toDate?m.createdAt.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"अभी");
+        const body=document.createElement("div"); body.className="body"; body.textContent=m.text||"";
+        wrap.append(meta,body); $("messages").append(wrap);
+      });
+      $("messages").scrollTop=$("messages").scrollHeight; setStatus("● Live");
+    }, e=>setStatus("कनेक्शन समस्या: "+e.message));
+  }catch(e){$("startStatus").textContent="रूम खोलने में समस्या: "+e.message;}
+}
+async function sendMessage(){
+  const text=$("messageInput").value.trim();
+  if(!text||!currentRoom||sending)return;
+  sending=true;$("sendBtn").disabled=true;
+  try{
+    await addDoc(collection(db,"rooms",currentRoom,"messages"),{
+      text, name:getName(), uid:auth.currentUser.uid, createdAt:serverTimestamp()
+    });
+    $("messageInput").value="";showToast("");
+  }catch(e){showToast("मैसेज नहीं भेजा गया: "+e.message);}
+  finally{sending=false;$("sendBtn").disabled=false;$("messageInput").focus();}
+}
+async function shareRoom(){
+  if(!currentRoom)return;
+  const url=location.origin+location.pathname+"?room="+currentRoom;
+  try{
+    if(navigator.share) await navigator.share({title:"Mishra Chat",text:"इस लिंक से हमारी चैट में जुड़ें:",url});
+    else {await navigator.clipboard.writeText(url);showToast("चैट लिंक कॉपी हो गया।");}
+  }catch(e){showToast("लिंक: "+url);}
+}
+$("createBtn").addEventListener("click",createRoom);
+$("joinBtn").addEventListener("click",()=>{const v=$("roomInput").value.trim();const match=v.match(/[?&]room=([a-f0-9]{32})/i);enterRoom(match?match[1]:v);});
+$("sendBtn").addEventListener("click",sendMessage);
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
+$("shareBtn").addEventListener("click",shareRoom);
+$("newRoomBtn").addEventListener("click",()=>{if(stopMessages)stopMessages();currentRoom="";history.replaceState({}, "",location.pathname);$("chatCard").style.display="none";$("startCard").style.display="block";});
+init();
+</script>
+</body>
+</html>
